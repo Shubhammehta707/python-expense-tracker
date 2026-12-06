@@ -1,0 +1,21 @@
+date,category,description,amount
+2026-12-01,Food,Lunch,150
+2026-12-01,Travel,Bus ticket,40
+2026-12-02,Shopping,Notebook,120
+2026-12-02,Food,Dinner,250
+2026-12-03,Travel,Metro,60
+2026-12-03,Entertainment,Movie,200
+2026-12-04,Food,Breakfast,80
+2026-12-04,Education,Python book,450
+2026-12-05,Travel,Auto,100
+2026-12-05,Food,Snacks,90
+2026-12-06,Shopping,Headphones,800
+2026-12-06,Food,Lunch,180
+2026-12-07,Entertainment,Game,300
+2026-12-07,Travel,Cab,220
+2026-12-08,Education,Notebook,70
+2026-12-08,Food,Dinner,220
+2026-12-09,Shopping,Tshirt,500
+2026-12-09,Travel,Bus,40
+2026-12-10,Food,Breakfast,100
+2026-12-10,Entertainment,Subscription,150
