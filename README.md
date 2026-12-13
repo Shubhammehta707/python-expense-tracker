@@ -1,42 +1,47 @@
 
 # Python Expense Tracker
 
-A beginner-friendly Python project that reads
-expense records from a CSV file and calculates
-useful spending summaries.
+A Python-based expense management application
+that reads and stores expenses using CSV files.
 
-## Features
-- Read expenses from CSV
-- Display all expenses
-- Calculate total spending
-- Category-wise expense summary
-- Find the biggest expense
-- Interactive terminal menu
+## Week 2 Features
 
-## Technologies
+- Object-oriented programming
+- Expense and ExpenseTracker classes
+- Modular Python code
+- CSV data handling
+- Invalid data detection
+- Add new expenses
+- Search expenses by description
+- Export category reports to JSON
+
+## Technologies Used
+
 - Python
 - CSV module
-- Functions
-- Lists and Dictionaries
-- Loops and Conditional Statements
+- JSON module
+- Object-Oriented Programming
+- File Handling
 
 ## Project Structure
 
-ExpenseTracker/
-├── main.py
-├── README.md
-└── data/
-    └── expenses.csv
+- main.py - Application menu
+- models.py - Expense class
+- tracker.py - Expense management
+- storage.py - CSV and JSON operations
+- data/expenses.csv - Expense database
+- reports/report.json - Exported report
 
 ## How to Run
 
-1. Clone the repository.
-2. Open the project folder.
-3. Run:
+Open the terminal in the project folder.
 
-python main.py
+Run:
+
+python3 main.py
 
 ## Author
+
 Shubham Mehta
 
 B.Tech CSE (AI & ML)
