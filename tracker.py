@@ -1,73 +1,41 @@
 
-from models import Expense
-from storage import load_expenses, append_expense, export_report
+from db import (
+    init_db,
+    add_expense,
+    get_all,
+    totals_by_category,
+    import_csv
+)
 
 
 class ExpenseTracker:
 
-    def __init__(self, csv_path):
-        self.csv_path = csv_path
-        self.expenses, self.skipped = load_expenses(csv_path)
-
-    def total_spent(self):
-        total = 0
-
-        for expense in self.expenses:
-            total += expense.amount
-
-        return total
-
-    def totals_by_category(self):
-        totals = {}
-
-        for expense in self.expenses:
-            category = expense.category
-
-            totals[category] = (
-                totals.get(category, 0) + expense.amount
-            )
-
-        return totals
-
-    def biggest_expense(self):
-        if not self.expenses:
-            return None
-
-        biggest = self.expenses[0]
-
-        for expense in self.expenses:
-            if expense.amount > biggest.amount:
-                biggest = expense
-
-        return biggest
+    def __init__(self):
+        init_db()
 
     def add_expense(self, date, category, description, amount):
+        date = date.strip()
+        category = category.strip().title()
+        description = description.strip()
 
-        expense = Expense(
-            date.strip(),
-            category.strip().title(),
-            description.strip(),
-            float(amount)
-        )
+        try:
+            amount = float(amount)
+        except (ValueError, TypeError):
+            raise ValueError("Amount must be a valid number.")
 
-        if (
-            not expense.date
-            or not expense.category
-            or not expense.description
-            or expense.amount <= 0
-        ):
-            raise ValueError("Invalid expense details.")
+        if not date or not category or not description:
+            raise ValueError("All fields are required.")
 
-        append_expense(self.csv_path, expense)
-        self.expenses.append(expense)
+        if amount <= 0:
+            raise ValueError("Amount must be greater than zero.")
 
-    def search_expenses(self, keyword):
-        keyword = keyword.strip().lower()
+        return add_expense(date, category, description, amount)
 
-        return [
-            expense for expense in self.expenses
-            if keyword in expense.description.lower()
-        ]
+    def get_all(self):
+        return get_all()
 
-    def export_report(self, path):
-        export_report(path, self.totals_by_category())
+    def totals_by_category(self, month=None):
+        return totals_by_category(month)
+
+    def import_csv(self, path):
+        return import_csv(path)

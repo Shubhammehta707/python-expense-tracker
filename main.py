@@ -1,122 +1,116 @@
 
+import argparse
+import sqlite3
+
 from tracker import ExpenseTracker
 
 
-CSV_PATH = "data/expenses.csv"
-REPORT_PATH = "reports/report.json"
+def main():
+    parser = argparse.ArgumentParser(
+        description="Python Expense Tracker - SQLite Edition"
+    )
 
+    subparsers = parser.add_subparsers(
+        dest="command",
+        required=True
+    )
 
-def show_all(tracker):
-    if not tracker.expenses:
-        print("No expenses available.")
-        return
+    # Import command
+    import_parser = subparsers.add_parser(
+        "import",
+        help="Import expenses from a CSV file"
+    )
 
-    print("\n" + "=" * 70)
-    print(f"{'DATE':<14}{'CATEGORY':<16}{'DESCRIPTION':<22}AMOUNT")
-    print("=" * 70)
+    import_parser.add_argument(
+        "path",
+        help="Path of the CSV file"
+    )
 
-    for expense in tracker.expenses:
-        print(expense)
+    # Summary command
+    summary_parser = subparsers.add_parser(
+        "summary",
+        help="Show expense summary"
+    )
 
-    print("=" * 70)
+    summary_parser.add_argument(
+        "--month",
+        help="Filter by month (YYYY-MM)"
+    )
 
+    # Add command
+    subparsers.add_parser(
+        "add",
+        help="Add a new expense"
+    )
 
-def add_new_expense(tracker):
-    print("\nADD NEW EXPENSE")
-
-    date = input("Enter date (YYYY-MM-DD): ")
-    category = input("Enter category: ")
-    description = input("Enter description: ")
-    amount = input("Enter amount: ")
+    args = parser.parse_args()
 
     try:
-        tracker.add_expense(date, category, description, amount)
-        print("Expense added successfully!")
+        tracker = ExpenseTracker()
 
-    except (ValueError, OSError) as error:
-        print("Could not add expense:", error)
+        # IMPORT
+        if args.command == "import":
+            imported, skipped, duplicates = tracker.import_csv(args.path)
 
+            print("\nImport completed!")
+            print("New expenses:", imported)
+            print("Skipped rows:", skipped)
+            print("Duplicates:", duplicates)
 
-def show_categories(tracker):
-    print("\nCATEGORY TOTALS")
-    print("-" * 35)
+        # SUMMARY
+        elif args.command == "summary":
 
-    for category, amount in tracker.totals_by_category().items():
-        print(f"{category:<18} Rs. {amount:>10.2f}")
+            if args.month:
+                import re
 
-    print("-" * 35)
-    print(f"{'Overall Total':<18} Rs. {tracker.total_spent():>10.2f}")
+                if not re.fullmatch(r"\d{4}-\d{2}", args.month):
+                    raise ValueError(
+                        "Month must be in YYYY-MM format."
+                    )
 
+            totals = tracker.totals_by_category(args.month)
 
-def search_expenses(tracker):
-    keyword = input("Enter description keyword: ")
+            if not totals:
+                print("No expenses found.")
+                return
 
-    results = tracker.search_expenses(keyword)
+            print("\n========== EXPENSE SUMMARY ==========")
 
-    if results:
-        print("\nSEARCH RESULTS")
+            if args.month:
+                print("Month:", args.month)
 
-        for expense in results:
-            print(expense)
-    else:
-        print("No matching expenses found.")
+            print("-" * 40)
 
+            overall_total = 0
 
-def main():
-    tracker = ExpenseTracker(CSV_PATH)
+            for category, amount in totals.items():
+                print(f"{category:<20} Rs. {amount:>10.2f}")
+                overall_total += amount
 
-    print("Loaded:", len(tracker.expenses), "expenses")
-    print("Skipped:", tracker.skipped, "invalid rows")
+            print("-" * 40)
+            print(f"{'Overall Total':<20} Rs. {overall_total:>10.2f}")
 
-    while True:
-        print("\n========== EXPENSE TRACKER ==========")
-        print("1. Show all expenses")
-        print("2. Show total spending")
-        print("3. Totals by category")
-        print("4. Biggest expense")
-        print("5. Add expense")
-        print("6. Search expenses")
-        print("7. Export JSON report")
-        print("8. Quit")
+        # ADD
+        elif args.command == "add":
 
-        choice = input("\nEnter your choice: ")
+            print("\nADD NEW EXPENSE")
 
-        if choice == "1":
-            show_all(tracker)
+            date = input("Enter date (YYYY-MM-DD): ")
+            category = input("Enter category: ")
+            description = input("Enter description: ")
+            amount = input("Enter amount: ")
 
-        elif choice == "2":
-            print(f"Total: Rs. {tracker.total_spent():.2f}")
+            added = tracker.add_expense(
+                date, category, description, amount
+            )
 
-        elif choice == "3":
-            show_categories(tracker)
-
-        elif choice == "4":
-            biggest = tracker.biggest_expense()
-
-            if biggest:
-                print("\nBiggest expense:")
-                print(biggest)
+            if added:
+                print("Expense added successfully!")
             else:
-                print("No expenses available.")
+                print("This expense already exists.")
 
-        elif choice == "5":
-            add_new_expense(tracker)
-
-        elif choice == "6":
-            search_expenses(tracker)
-
-        elif choice == "7":
-            try:
-                tracker.export_report(REPORT_PATH)
-            except OSError as error:
-                print("Export failed:", error)
-
-        elif choice == "8":
-            print("Thank you for using Expense Tracker!")
-            break
-
-        else:
-            print("Invalid choice! Select 1-8.")
+    except (FileNotFoundError, ValueError, sqlite3.Error, OSError) as error:
+        print("Error:", error)
 
 
 if __name__ == "__main__":
